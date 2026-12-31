@@ -1424,17 +1424,18 @@ impl Overlay {
         if deep != self.reach {
             self.reach = deep;
             let r = strip_rect(&self.m, self.edge, deep);
-            // Windows 10 can leave a relative offset tied to the initial target size.
-            // Map monitor pixels into the resized window directly, including on negative-origin screens.
-            if !smooth_platform::util::win11() {
-                let _ = self.desk.SetOffset(Vector3 { X: (self.m.x - r.left) as f32, Y: (self.m.y - r.top) as f32, Z: 0.0 });
-            }
             win::place(self.show, r.left, r.top, r.right - r.left, r.bottom - r.top);
         }
     }
     /// Cover no more of the screen than what is drawn needs. Whoever lets you pick a window, like the Snipping Tool,
     /// takes the topmost one under the pointer, and would find nothing but ours. Returns when to look again.
     fn fit(&mut self, now: Instant) -> Option<Instant> {
+        // On Windows 10, resizing `show` and updating `desk.SetOffset` are not atomic between
+        // Win32 and DirectComposition, which briefly jumps the bar when a panel opens or closes.
+        // Keep the click-through `show` window at full monitor size on Windows 10.
+        if !smooth_platform::util::win11() {
+            return None;
+        }
         let open = [&self.pop, &self.sheet, &self.menu, &self.note, &self.tip, &self.cargo].into_iter().any(|s| s.is_some())
             || self.bar.iter().any(|b| !matches!(b.1.what, What::Island(_)))
             || !self.leaving.is_empty()
