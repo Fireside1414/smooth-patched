@@ -3,6 +3,13 @@
 What is under a version here becomes the text of its release, and what the program shows before it updates. So it is written for
 those who use Smooth: what they will notice, in plain words.
 
+## 3.6.1
+
+### Windows 10 & Fixes
+
+- Added Windows 10 22H2 (build 19045) compatibility alongside Windows 11: Segoe UI and MDL2 icon fallbacks, XML Start Menu tile parsing (with DTD/external entities disabled), per-session Virtual Desktop tracking, and PerMonitor DPI fallback.
+- Fixed an issue on Windows 10 where clicking the bar to open or close a panel could momentarily jump the bar to another position by keeping the click-through `show` overlay at full monitor size instead of resizing it out of sync with `desk.SetOffset`.
+
 ## 0.7.1
 
 ### Fixed
